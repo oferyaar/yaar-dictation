@@ -28,7 +28,7 @@ import winsound
 from PIL import Image, ImageDraw
 import pystray
 
-VERSION = 10
+VERSION = 11
 REPO = "oferyaar/yaar-dictation"
 
 APP_DIR = os.path.dirname(os.path.abspath(sys.argv[0]))
@@ -741,17 +741,33 @@ def check_updates(notify_if_none=False):
             log("update available: v%d" % ver)
             if tray:
                 tray.update_menu()
-                try:
-                    tray.notify("v%d is available. Right-click the microphone icon > Install update."
-                                % ver, "Dictation update")
-                except Exception:
-                    pass
+            ask_to_update(ver)
         elif notify_if_none and tray:
             tray.notify("You have the latest version (v%d)." % VERSION, "Dictation")
     except Exception as e:
         log("update check error: %r" % e)
         if notify_if_none and tray:
             tray.notify("Could not check for updates right now.", "Dictation")
+
+
+_asked = set()  # versions already offered in this run
+
+
+def ask_to_update(ver):
+    """Small OK / Cancel window, once per new version per run."""
+    if ver in _asked:
+        return
+    _asked.add(ver)
+    MB_OKCANCEL, MB_ICONINFO, MB_SETFOREGROUND, MB_TOPMOST = 0x1, 0x40, 0x10000, 0x40000
+    answer = ctypes.windll.user32.MessageBoxW(
+        None,
+        "A new version of Dictation is available (v%d).\n\nWould you like to update?" % ver,
+        "Yaar Dictation - update",
+        MB_OKCANCEL | MB_ICONINFO | MB_SETFOREGROUND | MB_TOPMOST)
+    if answer == 1 and tray:  # IDOK
+        install_update(tray, None)
+    else:
+        log("update v%d postponed" % ver)
 
 
 def check_updates_now(icon, item):
