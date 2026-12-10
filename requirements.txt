@@ -1,0 +1,8 @@
+sounddevice
+numpy
+requests
+pyperclip
+pystray
+pillow
+pycaw
+comtypes
