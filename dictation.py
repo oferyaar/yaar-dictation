@@ -28,7 +28,7 @@ import winsound
 from PIL import Image, ImageDraw
 import pystray
 
-VERSION = 9
+VERSION = 10
 REPO = "oferyaar/yaar-dictation"
 
 APP_DIR = os.path.dirname(os.path.abspath(sys.argv[0]))
